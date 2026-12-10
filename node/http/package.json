@@ -1,0 +1,11 @@
+{
+  "name": "runtime-showdown-node-http",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.ts",
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  },
+  "dependencies": {}
+}

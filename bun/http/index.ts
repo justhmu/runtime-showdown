@@ -1,4 +1,3 @@
-// Bun
 Bun.serve({
   port: 3001,
   fetch() {

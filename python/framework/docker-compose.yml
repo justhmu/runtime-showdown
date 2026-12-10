@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: ../Dockerfile
+    image: runtime-showdown-python-framework
+    ports:
+      - "3001:3001"
+    expose:
+      - "3001"

@@ -1,0 +1,6 @@
+{
+  "main": "index.ts",
+  "mainFormat": "module",
+  "output": "./out/app",
+  "disableExperimentalSEAWarning": true
+}
