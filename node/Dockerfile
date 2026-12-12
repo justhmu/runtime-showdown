@@ -8,9 +8,10 @@ COPY package*.json ./
 
 RUN npm ci --omit=dev
 RUN apt-get update && apt-get install -y --no-install-recommends zip
-RUN zip -r vfs.zip ./node_modules
 
+# build archive for VFS
 COPY . .
+RUN zip -r vfs.zip .
 
 RUN mkdir out
 RUN node --build-sea sea-config.json

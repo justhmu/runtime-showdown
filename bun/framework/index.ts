@@ -1,9 +1,23 @@
-import { Hono } from "hono";
+import { spawn } from "bun";
 
-const app = new Hono();
-app.get("/", (c) => c.json({ message: "Hello World" }));
+const cpus = 3;
+const buns = new Array(cpus);
 
-export default {
-  port: 3001,
-  fetch: app.fetch,
-};
+for (let i = 0; i < cpus; i++) {
+  buns[i] = spawn({
+    cmd: ["bun", "./server.ts"],
+    stdin: "inherit",
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  console.log(`Spawned server ${i}.`);
+}
+
+function killAll() {
+  for (const bun of buns) {
+    bun.kill();
+  }
+}
+
+process.on("SIGINT", killAll);
+process.on("exit", killAll);

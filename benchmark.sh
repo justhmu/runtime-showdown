@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
 
-URL=${1:-http://127.0.0.1:3001}
-CU=${2:-500}
-RPSPU=${3:-5}
+URL="http://127.0.0.1:3001"
+CU=${1:-800}
+RPSPU=${2:-20}
 
+MAX_RPS=0
+
+T=6
 benchmark() {
     RPS=$((CU * RPSPU))
-    echo "${CU} concurrent users x ${RPSPU} RPS / user = ${RPS} RPS..."
-    oha -c ${CU} -z 30s -q ${RPS} --latency-correction --no-tui --output-format json "${URL}" | bun analyze.ts ${RPS}
+    echo "${CU} concurrent users x ${RPSPU} requests per sec per user = ${RPS} requests per sec over ${T} sec"
+    MAX_RPS=$(oha -c ${CU} -z ${T}s -q ${RPS} --latency-correction --no-tui --output-format json "${URL}" | bun analyze.ts ${RPS} ${MAX_RPS})
 }
 
-echo "Setting max open files..."
+echo "Max open files set to..."
 ulimit -n 65536
+ulimit -n # confirm value
+
+echo "Caffeinating..."
+caffeinate -i -w $$ &
+CAFFEINATE_PID=$!
+trap "kill $CAFFEINATE_PID 2>/dev/null" EXIT
 
 echo "Waiting for server at ${URL} to be ready..."
 until curl -sf "$URL" > /dev/null; do
@@ -19,17 +28,19 @@ until curl -sf "$URL" > /dev/null; do
 done
 echo "Server is ready. Starting benchmark..."
 
-STEP=1000
-while [[ "$STEP" -ge 250 ]];do
-  while benchmark; do
-      CU=$((CU + STEP))
-      sleep 5
+CUSTEP=${CU}
+TSTEP=8
+while [[ "$CUSTEP" -ge 100 ]];do
+  while benchmark ${MAX_RPS}; do
+    echo "PASS (${MAX_RPS} req/s)"
+    CU=$((CU + CUSTEP))
+    sleep 5
   done
-  CU=$((CU - STEP))
-  STEP=$((STEP / 2))
-  CU=$((CU + STEP))
+  echo "FAIL"
+  CU=$((CU - CUSTEP))
+  CUSTEP=$((CUSTEP / 2))
+  T=$((T+TSTEP))
+  CU=$((CU + CUSTEP))
 done
 
-CU=$((CU - STEP))
-
-echo "Result = ${CU} concurrent users / $((CU * RPSPU)) RPS"
+echo "Result = ${MAX_RPS} requests per second"

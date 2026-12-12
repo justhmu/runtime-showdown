@@ -1,0 +1,6 @@
+@http_HostAddress = http://localhost:3001
+
+GET {{http_HostAddress}}/
+Accept: application/json
+
+###
