@@ -11,18 +11,14 @@ const { summary, errorDistribution } = input;
 const { successRate, requestsPerSec } = summary;
 
 const minimumSuccessRate = 0.9999;
-const maximumRpsDifferential = 0.1;
-
-function formatNumber(n: number): string {
-  return n.toFixed(1);
-}
+const maximumRpsDifferential = 0.05;
 
 function formatPercentage(p: number): string {
-  return `${formatNumber(p * 100)}%`;
+  return `${(p * 100).toFixed(3)}%`;
 }
 
 function formatRequestsPerSecond(n: number): string {
-  return `${formatNumber(n)} req/s`;
+  return `${n.toFixed(1)} req/s`;
 }
 
 function analyze() {
@@ -57,7 +53,7 @@ function analyze() {
 }
 
 if (analyze()) {
-  console.log(requestsPerSec.toFixed(1));
+  console.log(Math.max(previousMaxRps, requestsPerSec).toFixed(1));
   process.exit(0);
 } else {
   console.log(previousMaxRps.toFixed(1));

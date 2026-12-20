@@ -8,8 +8,9 @@ function createDefaultStatus() {
   };
 }
 
-let status = createDefaultStatus();
+const status = createDefaultStatus();
 
+/*
 setInterval(() => {
   if (status.rps || status.eps) {
     console.log(
@@ -20,6 +21,7 @@ setInterval(() => {
     status = createDefaultStatus();
   }
 }, 1000);
+*/
 
 Bun.serve({
   port: 3001,
