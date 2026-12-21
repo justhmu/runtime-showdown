@@ -1,0 +1,8 @@
+{
+  "main": "index.ts",
+  "mainFormat": "module",
+  "useVfs": true,
+  "vfsArchive": "./vfs.zip",
+  "output": "./out/app",
+  "disableExperimentalSEAWarning": true
+}

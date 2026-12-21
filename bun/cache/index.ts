@@ -1,17 +1,15 @@
 import { spawn } from "bun";
 
-const cpus = 3;
-const buns = new Array(cpus);
-
-for (let i = 0; i < cpus; i++) {
-  buns[i] = spawn({
+const buns = [1, 2, 3].map(() =>
+  spawn({
     cmd: ["bun", "./server.ts"],
     stdin: "inherit",
     stdout: "inherit",
     stderr: "inherit",
-  });
-  console.log(`Spawned server ${i}.`);
-}
+  }),
+);
+
+console.log(`Cluster P${process.pid} spawned ${buns.length} servers.`);
 
 function killAll() {
   for (const bun of buns) {
@@ -20,4 +18,4 @@ function killAll() {
 }
 
 process.on("SIGINT", killAll);
-process.on("exit", killAll);
+process.on("SIGTERM", killAll);

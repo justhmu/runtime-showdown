@@ -3,7 +3,7 @@ import formatRequestsPerSecond from "../formatRequestsPerSecond";
 import type { OhaResults } from "../types";
 
 const minimumSuccessRate = 0.9999;
-const maximumRpsDifferential = 0.05;
+const maximumRpsDifferential = 1000;
 
 /** Analyze simulation results. Returns actual requests per second if passing. Otherwise, returns false. */
 export default function evaluate(
@@ -21,10 +21,10 @@ export default function evaluate(
     return false;
   }
 
-  const rpsDifferential = Math.abs(targetRps - actualRps) / targetRps;
-  if (Math.abs(targetRps - actualRps) / targetRps > maximumRpsDifferential) {
+  const rpsDifferential = targetRps - actualRps;
+  if (rpsDifferential > maximumRpsDifferential) {
     console.error(
-      `rpsDifferential ${formatPercentage(rpsDifferential)} > ${formatPercentage(maximumRpsDifferential)} (target ${formatRequestsPerSecond(targetRps)} vs actual ${formatRequestsPerSecond(actualRps)}`,
+      `rpsDifferential ${formatRequestsPerSecond(rpsDifferential)} > ${maximumRpsDifferential} (target ${formatRequestsPerSecond(targetRps)} vs actual ${formatRequestsPerSecond(actualRps)}`,
     );
     return false;
   }

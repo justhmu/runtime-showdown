@@ -1,16 +1,18 @@
-import express from "express";
+import cluster from "node:cluster";
 
-const app = express();
-const port = 3001;
+if (cluster.isPrimary) {
+  console.log(`Cluster PID ${process.pid} is running`);
 
-// Middleware to parse incoming JSON requests
-app.use(express.json());
+  const workers = [1, 2, 3].map(() => cluster.fork());
 
-// Basic GET route
-app.get("/", (_, res) => {
-  res.json({ message: "Hello World" });
-});
+  function killAll() {
+    for (const w of workers) {
+      w.kill();
+    }
+  }
 
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-});
+  process.on("SIGINT", killAll);
+  process.on("SIGTERM", killAll);
+} else {
+  await import("./server.ts");
+}

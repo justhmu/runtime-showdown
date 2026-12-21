@@ -10,7 +10,9 @@ const db = new SQL({
 });
 
 async function cleanup(signal: string) {
-  console.log(`Child p${process.pid} received ${signal}, cleaning up...`);
+  console.log(
+    `Child p${process.pid} received ${signal}, cleaning up database...`,
+  );
   await db.close();
   console.log(`Child p${process.pid} cleaned up. Exiting.`);
   process.exit(0);

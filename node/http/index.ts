@@ -1,6 +1,18 @@
-import { createServer } from "node:http";
+import cluster from "node:cluster";
 
-createServer((_, res) => {
-  res.writeHead(200, { "Content-Type": "text/plain" });
-  res.end("Hello World");
-}).listen(3001);
+if (cluster.isPrimary) {
+  console.log(`Cluster PID ${process.pid} is running`);
+
+  const workers = [1, 2, 3].map(() => cluster.fork());
+
+  function killAll() {
+    for (const w of workers) {
+      w.kill();
+    }
+  }
+
+  process.on("SIGINT", killAll);
+  process.on("SIGTERM", killAll);
+} else {
+  await import("./server.ts");
+}

@@ -1,5 +1,5 @@
 {
-  "name": "runtime-showdown-bun-database",
+  "name": "runtime-showdown-bun-cache",
   "module": "index.ts",
   "type": "module",
   "private": true,

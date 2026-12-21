@@ -3,5 +3,6 @@
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG=${1}
 
-cd ${DIR}/${PKG}
-docker compose run --build --rm --service-ports app
+cd ${DIR}
+../docker-build.sh node ${PKG}
+../docker-run.sh node ${PKG} /app
