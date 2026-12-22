@@ -1,7 +1,7 @@
 [project]
-name = "database"
+name = "app"
 version = "0.1.0"
-description = "Add your description here"
+description = "Database benchmark"
 readme = "README.md"
 authors = [
     { name = "Tim", email = "mr.timothy.ma@gmail.com" }
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-database = "database:main"
+app = "app:main"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]

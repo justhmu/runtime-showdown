@@ -31,11 +31,7 @@ class App:
             await self.handle_http(scope, proto)
 
     async def handle_http(self, scope, proto):
-        method = scope.method
-        path = scope.path
-
-        if method == "GET" and path == "/":
-            await self.hello_world(proto)
+        await self.hello_world(proto)
 
     async def hello_world(self, proto):
         proto.response_str(
