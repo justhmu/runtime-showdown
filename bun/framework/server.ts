@@ -31,7 +31,7 @@ app.get("/post/:id", (c) => {
     title: "Hello World",
     body: "Hello World",
   };
-  return c.json({ post });
+  return c.json(post);
 });
 
 Bun.serve({
