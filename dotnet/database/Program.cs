@@ -1,36 +1,49 @@
 using System.Data;
-using Npgsql;
 using Microsoft.AspNetCore.Http.HttpResults;
+using JustHMU.RuntimeShowdown;
 
 var builder = WebApplication.CreateBuilder(args);
-
 var app = builder.Build();
+var db = Database.Init();
 
-var connString = "Host=host.docker.internal;Username=timma;Database=showdown;Maximum Pool Size=100;";
-await using var dataSource = NpgsqlDataSource.Create(connString);
-
-app.MapGet("/", async Task<Results<Ok<GetPostResponse>, NotFound>> () =>
+try
 {
-  await using var cmd = dataSource.CreateCommand("SELECT id, userid, date, title, body FROM posts WHERE id = $1");
-  int id = Random.Shared.Next(1, 101);
-  cmd.Parameters.AddWithValue(id);
+  await Database.Ping(db);
+}
+catch (Exception ex)
+{
+  Environment.FailFast("Critical database failure. Terminating immediately.", ex);
+}
 
-  await using var reader = await cmd.ExecuteReaderAsync(CommandBehavior.SingleRow);
+app.Lifetime.ApplicationStopped.Register(async () =>
+{
+  await db.DisposeAsync();
+});
 
-  if (await reader.ReadAsync())
+var pdb = new Posts(db);
+
+app.MapGet("/post/create", async Task<Results<Ok<Entity>, NotFound>> () =>
+{
+  return TypedResults.Ok(await pdb.Create());
+}).WithName("CreatePost");
+
+app.MapGet("/post/{postId:int}", async Task<Results<Ok<Post>, NotFound>> (int postId) =>
+{
+  var post = await pdb.Get(postId);
+
+  if (post == null)
   {
-    int userid = reader.GetInt32(1);
-    string date = reader.GetString(2);
-    string title = reader.GetString(3);
-    string body = reader.GetString(4);
-
-    return TypedResults.Ok(new GetPostResponse(id, userid, date, title, body));
+    return TypedResults.NotFound();
   }
 
-  return TypedResults.NotFound();
+  return TypedResults.Ok(post);
+}).WithName("SinglePost");
+
+app.MapGet("/post/latest", async Task<Ok<PostPreview[]>> () =>
+{
+  var rows = await pdb.GetLatestPosts();
+  return TypedResults.Ok(rows);
 })
-.WithName("GetPost");
+.WithName("LatestPosts");
 
 app.Run();
-
-public record GetPostResponse(int Id, int UserId, string Date, string Title, string Body);
